@@ -1,30 +1,25 @@
 # Extracteur de documents
 
-Programme en ligne de commande qui **extrait des informations précises de PDF et d'images**
-(factures, reçus, formulaires...) et les range dans un **tableur Excel structuré**, grâce à l'API
-[Groq](https://console.groq.com).
+Command-line tool that extracts specific information from PDFs and images (invoices, receipts, forms...) and stores it in a structured **Excel spreadsheet**, powered by the [Groq](https://console.groq.com) API.
 
-Vous indiquez les éléments à extraire (ex. `Numéro de facture, Date, Montant total`) : chacun devient
-une colonne du fichier Excel.
+You list the fields you want to extract (e.g. `Invoice number, Date, Total amount`), and each one becomes a column in the Excel file.
 
-## Fonctionnalités
+![Tests](https://github.com/<votre-compte>/extracteur-documents/actions/workflows/ci.yml/badge.svg)
 
-- Menu au clavier : flèches haut/bas + Entrée (Lancer l'extraction, Continuer l'extraction, Quitter).
-- Dossiers `documents/`, `resultats/` et `session/` **créés automatiquement** au lancement.
-- Installation automatique des dépendances au premier lancement.
-- Images (PNG, JPG, WEBP, BMP, TIF, GIF) et PDF, textuels ou scannés (les sous-dossiers sont acceptés).
-- Excel structuré : fichier source (lien cliquable), **page(s)** pour les PDF, une colonne par
-  élément demandé, statut. Une infobulle sur chaque cellule indique la page exacte de la valeur.
-- Gestion des limites Groq : par minute (attente automatique avec compte à rebours) et par jour
-  (arrêt propre avec sauvegarde).
-- **Reprise** : après un Ctrl+C, une coupure internet ou une limite atteinte, « Continuer l'extraction »
-  reprend exactement où le programme s'était arrêté.
-- Création d'un `.exe` Windows en un double-clic (`build_exe.bat`).
+## Features
+
+- Keyboard menu: arrow keys to navigate, Enter to select (Run extraction, Continue extraction, Quit).
+- `documents/`, `resultats/` and `session/` folders **created automatically** at launch.
+- Automatic installation of dependencies on first launch.
+- Images (PNG, JPG, WEBP, BMP, TIF, GIF) and PDFs, both text-based and scanned (subfolders are supported).
+- Structured Excel output: source file (clickable link), **page(s)** for PDFs, one column per requested field, and a status column. A tooltip on each cell shows the exact page of the value.
+- Groq rate limit handling: per-minute limits (automatic wait with countdown) and per-day limits (clean stop with saved progress).
+- **Resume**: after Ctrl+C, a network drop or a reached limit, "Continue extraction" picks up exactly where the program stopped.
+- Windows `.exe` build with a double-click (`build_exe.bat`).
 
 ## Installation
 
-Prérequis : Python 3.9 ou plus récent (3.10 à 3.12 recommandé) et une
-[clé API Groq](https://console.groq.com/keys).
+Requirements: Python 3.9 or newer (3.10 to 3.12 recommended) and a [Groq API key](https://console.groq.com/keys).
 
 ```bash
 git clone https://github.com/<votre-compte>/extracteur-documents.git
@@ -32,103 +27,114 @@ cd extracteur-documents
 python main.py
 ```
 
-Au premier lancement, les dépendances manquantes s'installent seules. Pour le faire à la main :
-`pip install -r requirements.txt`.
+On first launch, missing dependencies are installed automatically. To install them manually: `pip install -r requirements.txt`.
 
-## Utilisation
+## Usage
 
-1. Lancez `python main.py` (ou `python -m extracteur`).
-2. Déposez vos PDF et images dans le dossier `documents/` (créé automatiquement).
-3. Menu **Lancer l'extraction** : collez votre clé API Groq, puis listez les éléments à extraire,
-   séparés par des virgules.
-4. Récupérez `resultats/extraction.xlsx` (mis à jour après chaque document).
+1. Run `python main.py` (or `python -m extracteur`).
+2. Put your PDFs and images in the `documents/` folder (created automatically).
+3. Select **Run extraction**: paste your Groq API key, then list the fields to extract, separated by commas.
+4. Get `resultats/extraction.xlsx` (updated after each document).
 
-Ctrl+C interrompt à tout moment ; la progression est sauvegardée après chaque document.
+Ctrl+C can interrupt at any time; progress is saved after each document.
 
-### Fichier Excel
+### Excel file
 
-| Colonne | Contenu |
-|---|---|
-| Fichier | Nom du document source (lien cliquable) |
-| Page(s) | PDF : pages où les informations ont été trouvées ; image : « Image » |
-| *vos éléments* | Une colonne par élément demandé (infobulle = page exacte de la valeur) |
-| Statut | `OK` (+ remarques) ou `ERREUR : raison` |
+| Column        | Content                                                            |
+| ------------- | ------------------------------------------------------------------ |
+| File          | Name of the source document (clickable link)                       |
+| Page(s)       | PDFs: pages where the information was found; images: "Image"       |
+| _your fields_ | One column per requested field (tooltip = exact page of the value) |
+| Status        | `OK` (+ notes) or `ERROR: reason`                                  |
 
-Les liens vers les documents sont relatifs : gardez `resultats/` et `documents/` côte à côte.
+Links to the documents are relative: keep `resultats/` and `documents/` side by side.
 
-## Gestion des erreurs
+### Step-by-step guide (no Python needed)
 
-| Situation | Comportement |
-|---|---|
-| Limite de requêtes ou de tokens **par minute** | Message explicite, compte à rebours, reprise automatique |
-| Limite **par jour**, ou attente > 15 min | Arrêt propre, progression sauvegardée, durée d'attente indiquée |
-| Requête trop grosse pour votre forfait | Réduction automatique (moins de pages, images plus petites) |
-| Coupure internet / serveur Groq indisponible | 5 nouvelles tentatives espacées, puis arrêt avec sauvegarde |
-| Clé invalide / modèle retiré | Message clair ; proposition d'un autre modèle disponible |
-| PDF/image illisible, PDF protégé | Document marqué `ERREUR`, les suivants continuent (réessayé à la reprise) |
-| Fichier Excel ouvert dans Excel | Mise à jour à la fin ; proposition de réessayer ou d'enregistrer sous un autre nom |
+1. Download **Extracteur.exe** (link below).
+2. Place it in an empty folder, for example `Desktop\Extracteur`.
+3. Double-click it: the `documents`, `resultats` and `session` folders are created automatically.
+4. Copy your PDFs and images into the `documents` folder.
+5. In the menu, select **Run extraction** with the arrow keys, then press Enter.
+6. Paste your Groq API key (create one at [console.groq.com/keys](https://console.groq.com/keys)).
+7. Type the fields to extract, separated by commas (e.g. `Invoice number, Date, Total amount`).
+8. At the end, open `resultats\extraction.xlsx`.
 
-## Structure du projet
+If the extraction is interrupted, relaunch the program and select **Continue extraction**.
+
+## 📥 Download the program (Windows)
+
+**[⬇️ Download Extracteur.exe](https://github.com/<votre-compte>/extracteur-documents/releases/latest/download/Extracteur.exe)**
+
+No installation required: double-click the downloaded file.
+
+> **Windows warning**: on first launch, Windows SmartScreen may show "Windows protected your PC". Click **More info**, then **Run anyway**. This message appears for every unsigned program and does not mean there is a problem.
+
+## Error handling
+
+| Situation                                    | Behavior                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| Per-minute request or token limit            | Clear message, countdown, automatic resume                       |
+| Per-day limit, or wait longer than 15 min    | Clean stop, progress saved, wait time shown                      |
+| Request too large for your plan              | Automatic reduction (fewer pages, smaller images)                |
+| Network drop / Groq server unavailable       | 5 retries with increasing delays, then stop with saved progress  |
+| Invalid key / retired model                  | Clear message; an alternative available model is proposed        |
+| Unreadable PDF/image, password-protected PDF | Document marked `ERROR`, the others continue (retried on resume) |
+| Excel file open in Excel                     | Updated at the end; option to retry or save under another name   |
+
+## Project structure
 
 ```
 extracteur-documents/
-├── main.py                  Point d'entrée
+├── main.py                  Entry point
 ├── extracteur/
-│   ├── cli.py               Lancement (terminal, dépendances, application)
-│   ├── bootstrap.py         Installation automatique des dépendances
-│   ├── config.py            Réglages et chemins des dossiers
-│   ├── ui.py                Menu à flèches, saisie, compte à rebours
-│   ├── storage.py           Dossiers, réglages, état de progression (reprise)
-│   ├── documents.py         Lecture des images et PDF (texte ou scan)
-│   ├── groq_client.py       Appels à l'API, erreurs et limites de débit
-│   ├── extraction.py        Prompt, analyse de la réponse, traitement d'un document
-│   ├── excel.py             Export Excel
-│   ├── app.py               Menu principal, boucle d'extraction
-│   └── errors.py            Exceptions internes
-├── tests/                   Tests automatiques (pytest, sans appel réseau)
-├── build_exe.bat            Création de Extracteur.exe (PyInstaller)
-├── requirements.txt         Dépendances d'exécution
+│   ├── cli.py               Launch (terminal, dependencies, application)
+│   ├── bootstrap.py         Automatic dependency installation
+│   ├── config.py            Settings and folder paths
+│   ├── ui.py                Arrow-key menu, input, countdown
+│   ├── storage.py           Folders, settings, progress state (resume)
+│   ├── documents.py         Reading images and PDFs (text or scan)
+│   ├── groq_client.py       API calls, errors and rate limits
+│   ├── extraction.py        Prompt, response parsing, document processing
+│   ├── excel.py             Excel export
+│   ├── app.py               Main menu, extraction loop
+│   └── errors.py            Internal exceptions
+├── tests/                   Automated tests (pytest, no network calls)
+├── build_exe.bat            Builds Extracteur.exe (PyInstaller)
+├── requirements.txt         Runtime dependencies
 ├── requirements-dev.txt     + pytest, pyflakes, pyinstaller
-└── .github/workflows/ci.yml Tests automatiques sur GitHub
+└── .github/workflows/ci.yml Automated tests on GitHub
 ```
 
-Dossiers créés au lancement (ignorés par Git) :
+Folders created at launch (ignored by Git):
 
 ```
-documents/   vos fichiers à analyser
+documents/   your files to analyze
 resultats/   extraction.xlsx
-session/     etat.json (progression) et config.json (clé API si mémorisée)
+session/     etat.json (progress) and config.json (API key if saved)
 ```
 
-## Réglages
+## Settings
 
-Dans `extracteur/config.py` : modèle par défaut (`MODELE_PAR_DEFAUT`), nombre de pages PDF analysées
-(`MAX_PAGES_PDF`), nombre d'images par requête, délais et tentatives. La variable d'environnement
-`EXTRACTEUR_HOME` permet de choisir un autre dossier de travail. Si le dossier du programme n'est pas
-modifiable, les dossiers sont créés dans `Extracteur_documents` de votre dossier personnel.
+In `extracteur/config.py`: default model (`MODELE_PAR_DEFAUT`), number of PDF pages analyzed (`MAX_PAGES_PDF`), number of images per request, delays and retries. The `EXTRACTEUR_HOME` environment variable lets you choose another working folder. If the program folder is not writable, folders are created in `Extracteur_documents` in your user folder.
 
-> Le modèle par défaut est un modèle vision de Groq. Les modèles du catalogue Groq évoluent : s'il
-> n'est plus disponible avec votre clé, le programme vous propose d'en choisir un autre.
+> The default model is a vision model from Groq. Groq's catalog evolves: if it is no longer available with your key, the program lets you choose another one.
 
-## Sécurité
+## Security
 
-- Si vous choisissez de mémoriser votre clé API, elle est stockée **en clair** dans
-  `session/config.json`. Ce dossier est exclu de Git par `.gitignore` : ne le publiez jamais.
-- Les documents sont envoyés à l'API Groq pour analyse : n'y mettez que des documents que vous avez
-  le droit de traiter ainsi.
+- If you choose to save your API key, it is stored **in plain text** in `session/config.json`. This folder is excluded from Git by `.gitignore`: never publish it.
+- Documents are sent to the Groq API for analysis: only process documents you are allowed to send there.
 
-## Développement
+## Development
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest            # tests (aucun appel réseau, aucune clé nécessaire)
+python -m pytest            # tests (no network calls, no key needed)
 python -m pyflakes extracteur main.py
 ```
 
-Créer l'exécutable Windows : double-cliquez sur `build_exe.bat` → `dist\Extracteur.exe`
-(les dossiers de travail sont créés à côté de l'exécutable). Certains antivirus signalent à tort
-les `.exe` PyInstaller.
+To build the Windows executable: double-click `build_exe.bat` → `dist\Extracteur.exe` (working folders are created next to the executable). Some antivirus software wrongly flags PyInstaller `.exe` files.
 
-## Licence
+## License
 
-À définir par l'auteur (par exemple MIT : ajoutez un fichier `LICENSE` via l'interface GitHub).
+This project is distributed under the MIT License. See the [LICENSE](LICENSE) file.
