@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "extracteur-documents"
+version = "1.0.0"
+description = "Extrait des informations de PDF et d'images vers un tableur Excel, via l'API Groq"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "groq>=0.13.0",
+    "openpyxl>=3.1.0",
+    "pymupdf>=1.24.3",
+    "pillow>=10.0.0",
+]
+
+[project.scripts]
+extracteur = "extracteur.cli:lancer"
+
+[tool.setuptools]
+packages = ["extracteur"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

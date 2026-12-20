@@ -1,0 +1,24 @@
+# Données de l'utilisateur : ne jamais publier (documents privés, résultats, clé API)
+documents/
+resultats/
+session/
+*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Construction du .exe
+build/
+dist/
+*.spec
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
