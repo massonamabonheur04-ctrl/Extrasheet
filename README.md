@@ -1,4 +1,4 @@
-# Extracteur de documents
+# Extrasheet
 
 Command-line tool that extracts specific information from PDFs and images (invoices, receipts, forms...) and stores it in a structured **Excel spreadsheet**, powered by the [Groq](https://console.groq.com) API.
 
